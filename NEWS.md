@@ -2,6 +2,8 @@
 
 Bug fixes
 
+* `report()` for ANOVA tables of `lmerTest` models now reports the denominator degrees of freedom (#453, #425).
+
 * Linear model reports handle models without an intercept and omit reference-level wording when contrasts have no unique reference level (#156).
 
 * `report()` now reports intercept-only linear models with composite responses without refitting them to obtain standardized coefficients (#296).

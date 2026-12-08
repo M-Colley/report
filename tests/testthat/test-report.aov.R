@@ -106,3 +106,10 @@ test_that("report.aov", {
     suppressWarnings(report(aov(wt ~ cyl + Error(gear), data = mtcars)))
   )
 })
+
+test_that("report.anova includes denominator df of lmerTest models", {
+  skip_if_not_installed("lmerTest")
+  m <- lmerTest::lmer(mpg ~ wt + (1 | gear), data = mtcars)
+  out <- as.character(report(anova(m)))
+  expect_match(out, "F[(]1, 21[.]92[)] = 62[.]20")
+})
