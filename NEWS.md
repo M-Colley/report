@@ -2,6 +2,8 @@
 
 Bug fixes
 
+* `report()` now supports `fixest::feols()` models, including `report_table()` and the other `report_*()` functions (#477).
+
 * Linear model reports handle models without an intercept and omit reference-level wording when contrasts have no unique reference level (#156).
 
 * `report()` now reports intercept-only linear models with composite responses without refitting them to obtain standardized coefficients (#296).
