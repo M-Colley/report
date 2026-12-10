@@ -136,7 +136,11 @@ report_effectsize.htest <- function(x, table = NULL, ...) {
     )
   }
 
-  parameters <- paste0(out$interpretation, " (", out$statistics, ")")
+  parameters <- if (is.null(out$statistics)) {
+    ""
+  } else {
+    paste0(out$interpretation, " (", out$statistics, ")")
+  }
 
   as.report_effectsize(
     parameters,
@@ -216,9 +220,17 @@ report_table.htest <- function(x, ...) {
     # If t-test, effect size
     out <- .report_table_ttest(table_full, effsize)
   } else if (model_info$is_ranktest && !model_info$is_correlation) {
-    # wilcox test
-    # but same function for Friedman
-    out <- .report_table_wilcox(table_full, effsize)
+    # Kruskal-Wallis keeps the table when the effect size is unavailable
+    if (
+      !is.null(x$statistic) &&
+        grepl("Kruskal", names(x$statistic), fixed = TRUE)
+    ) {
+      out <- .report_table_kruskal(table_full, effsize)
+    } else {
+      # wilcox test
+      # but same function for Friedman
+      out <- .report_table_wilcox(table_full, effsize)
+    }
   } else if (model_info$is_chi2test) {
     # chi2 test
     out <- .report_table_chi2(table_full, effsize)
@@ -374,8 +386,11 @@ report_statistics.htest <- function(x, table = NULL, ...) {
       (model_info$is_ranktest && !model_info$is_correlation) ||
       model_info$is_chi2test
   ) {
-    text_full <- paste0(txt, "; ", attributes(effsize)$statistics)
-    txt <- paste0(txt, ", ", attributes(effsize)$main)
+    text_full <- txt
+    if (!is.null(attributes(effsize)$statistics)) {
+      text_full <- paste0(txt, "; ", attributes(effsize)$statistics)
+      txt <- paste0(txt, ", ", attributes(effsize)$main)
+    }
   } else {
     text_full <- txt
   }

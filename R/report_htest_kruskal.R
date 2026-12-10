@@ -2,10 +2,9 @@
 
 .report_table_kruskal <- function(table_full, effsize) {
   tab_attr <- attributes(effsize)$table
-  if (is.null(tab_attr)) {
-    tab_attr <- data.frame()
+  if (!is.null(tab_attr)) {
+    table_full <- cbind(table_full, tab_attr)
   }
-  table_full <- cbind(table_full, tab_attr)
   list(table = NULL, table_full = table_full)
 }
 
@@ -19,6 +18,18 @@
     do.call(effectsize::effectsize, effect_args),
     error = function(e) NULL
   )
+
+  # Without data, the effect size is unavailable and omitted from the text
+  if (is.null(kruskal_table)) {
+    return(list(
+      table = NULL,
+      statistics = NULL,
+      interpretation = NULL,
+      rules = "",
+      ci = NULL,
+      main = NULL
+    ))
+  }
 
   # Default: no CI unless we can prove we have it
   ci <- if (is.null(kruskal_table)) NULL else attributes(kruskal_table)$ci
@@ -118,6 +129,17 @@
 }
 
 .report_parameters_kruskal <- function(table, stats, effsize, ...) {
+  if (is.null(attributes(effsize)$interpretation)) {
+    text_full <- paste0(
+      "statistically ",
+      effectsize::interpret_p(table$p, rules = "default"),
+      " (Kruskal-Wallis ",
+      stats,
+      ")"
+    )
+    return(list(text_short = text_full, text_full = text_full))
+  }
+
   text_full <- paste0(
     "statistically ",
     effectsize::interpret_p(table$p, rules = "default"),
